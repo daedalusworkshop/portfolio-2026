@@ -89,7 +89,7 @@ export class Card {
     placed.forEach((p, order) => {
       const { tk } = p;
       const delay = !animate ? 0 : reveal ? p.line * 170 + (p.x / this.cv.width) * 260 : Math.min(400, order * 4);
-      const dur = reveal ? 1100 : 900;
+      const dur = reveal ? 2000 : 1400;
       if (tk.type === 'word') {
         let cx = 0;
         const chars = Array.from(tk.text);
@@ -125,7 +125,7 @@ export class Card {
       const target = bar && !bar.dying && it.kind === 'glyph'
         ? { ...it.cur, x: lerp(bar.to.x, bar.to.x + bar.to.w, 0.5), a: 0, g: 0 }
         : { ...it.cur, a: 0, g: it.kind === 'glyph' ? 0.6 : 1, w: it.kind === 'glyph' ? it.cur.w : it.cur.w * 0.4 };
-      it.from = { ...it.cur }; it.to = target; it.t0 = now; it.delay = 0; it.dur = animate ? 700 : 0;
+      it.from = { ...it.cur }; it.to = target; it.t0 = now; it.delay = 0; it.dur = animate ? 1100 : 0;
     }
   }
   place(key, meta, to, animate, now, delay, dur, src, map) {
