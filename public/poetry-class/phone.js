@@ -262,7 +262,7 @@ function buildWrite(turnId) {
     const tt = st.turns.find(x => x.id === turnId);
     if (tt && tt.status === 'writing' && $('#bar', el)) {
       const now = sync.serverNow(); const left = tt.end - now; const f = Math.max(0, Math.min(1, left / (tt.end - tt.start)));
-      $('#bar', el).style.width = (f * 100) + '%'; $('#secs', el).textContent = tt.paused ? 'paused' : fmt(left);
+      $('#bar', el).style.width = (f * 100) + '%'; $('#secs', el).textContent = tt.paused ? 'paused' : '';
     }
     if (el.isConnected) raf = requestAnimationFrame(frame);
   };
