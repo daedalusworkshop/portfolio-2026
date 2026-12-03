@@ -322,7 +322,7 @@ const sameArr = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
 
 // Sophia between her turns: her line picks, how far until her last line, and every memory.
 function buildSophiaHome() {
-  const el = mount(`<div class="scr"><div id="picks" style="display:flex;flex-direction:column;gap:26px"></div><div id="waitbox" class="center" style="display:flex;flex-direction:column;align-items:center"></div><div class="mem"><h3 id="mh">The class remembers</h3><div class="memlist" id="ml"></div></div></div>`);
+  const el = mount(`<div class="scr"><div id="picks" style="display:flex;flex-direction:column;gap:26px"></div><div id="waitbox" class="center" style="display:flex;flex-direction:column;align-items:center"></div><div class="mem" style="margin-top:28px;padding-top:28px"><h2 style="font:400 34px/1.15 var(--f);color:var(--ink);margin:0 0 6px;letter-spacing:0;text-transform:none">While You Wait</h2><p style="font:italic 400 17px/1.4 var(--f);color:var(--ink2);margin:0 0 18px">this is what the class remembers</p><div class="memlist" id="ml"></div></div></div>`);
   const pickers = {};
   return { update() {
     for (const t of myTurns().filter(t => t.status === 'sent')) if (!pickers[t.id]) { const holder = h('<div></div>'); $('#picks', el).appendChild(holder); pickers[t.id] = buildPick(t.id, null, holder); }
@@ -333,7 +333,6 @@ function buildSophiaHome() {
     else if (st.phase === 'm3') wb.innerHTML = `<p class="bigl">You open and close the poem.</p>`;
     else wb.innerHTML = '';
     const mem = st.allMemories || [];
-    $('#mh', el).textContent = `The class remembers · ${mem.length}`;
     const html = mem.map(m => m.text.split('\n').filter(s => s.trim()).map(l => `<div><i style="background:${colorOf(m.color)}"></i><span>${esc(l)}</span></div>`).join('')).join('');
     if ($('#ml', el).innerHTML !== html) $('#ml', el).innerHTML = html;
   } };
