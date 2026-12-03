@@ -212,7 +212,7 @@ function admin(S, a, now) {
 function turnView(S, t, viewer, full) {
   const p = S.people[t.cid];
   const o = { id: t.id, kind: t.kind, status: t.status, color: p && p.role === 'student' ? p.color : -1, sophia: t.kind !== 'student' };
-  if (t.status === 'writing') { o.start = S.tw.started + S.tw.paused + t.start; o.end = S.tw.started + S.tw.paused + t.end; o.paused = !!S.tw.pausedAt; }
+  if (t.status === 'writing') { o.start = S.tw.started + S.tw.paused + t.start; o.end = S.tw.started + S.tw.paused + t.end; o.paused = !!S.tw.pausedAt; o.typing = !!(t.draft && t.draft.trim()); }
   if (t.status === 'sent') {
     const w = words(t.text);
     if (full || S.revealed) o.tokens = w;

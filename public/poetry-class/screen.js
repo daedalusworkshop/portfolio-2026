@@ -47,6 +47,14 @@ function render() {
   }
 }
 
+// If a writer hasn't typed anything 10 seconds into their turn, a calm prompt in their color appears.
+function nudge() {
+  const t = st && st.phase === 'm4' && !st.revealed ? st.turns.find(x => x.status === 'writing') : null;
+  const on = !!(t && !t.typing && !t.paused && sync.serverNow() - t.start > 10000);
+  const el = $('#nudge'); if (t) el.style.setProperty('--c', colorOf(t.color, t.sophia));
+  el.classList.toggle('on', on);
+}
+setInterval(nudge, 500);
 const tiles = new Map();
 function renderMosaic(box, list) {
   const sig = list.map(p => p.img).join(',') + '|' + box.id;
