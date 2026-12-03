@@ -1,0 +1,103 @@
+import { Sync, Admin, colorOf, esc, $, store, sleep } from '/poetry-class/common.js';
+
+const KEY = location.hash.slice(1) || store.get('poem_key') || '';
+if (KEY) store.set('poem_key', KEY);
+const admin = new Admin(KEY);
+let st = null;
+const PH = [['join', 'Join'], ['m1', '1'], ['m2', '2'], ['m3', '3'], ['m4', '4'], ['reveal', 'Reveal']];
+const order = PH.map(p => p[0]);
+
+const sync = new Sync({ role: 'control', key: KEY, interval: 1000, onState: (s) => { st = s; render(); pump(); }, onNet: (s) => {
+  $('#net').className = 'net' + (s === 'down' ? ' down' : '');
+  if (s === 'key') $('#hdr').innerHTML = '<span class="warn">Wrong or missing key. Open the link with #key at the end.</span>';
+} });
+const go = async (type, data) => { const r = await admin.do(type, data); if (r && r.state) sync.apply(r.state); return r; };
+const fmt = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+$('#phases').innerHTML = PH.map(([k, l]) => `<button data-p="${k}">${l}</button>`).join('');
+$('#phases').onclick = (e) => { const p = e.target.dataset.p; if (!p) return; if (p === 'reveal') return armReveal(); go('phase', { phase: p }); };
+$('#next').onclick = () => step(1); $('#back').onclick = () => step(-1);
+$('#reveal').onclick = () => armReveal();
+$('#skip').onclick = () => go('skip'); $('#pause').onclick = () => go('pause'); $('#addmin').onclick = () => go('addmin');
+$('#exp').onchange = (e) => go('expected', { n: e.target.value });
+$('#tot').onchange = (e) => go('total', { min: e.target.value });
+$('#savehook').onclick = () => go('webhook', { url: $('#hook').value });
+$('#testhook').onclick = async () => { await go('webhook', { url: $('#hook').value }); go('testdoc'); };
+$('#reset').onclick = () => { if ($('#rst').value === 'RESET') { go('reset', { confirm: 'RESET' }); $('#rst').value = ''; } };
+const RQ = location.search;
+for (const [id, path] of [['lscreen', 'screen.html'], ['lexp', 'export.html']]) $('#' + id).href = `/poetry-class/${path}${RQ}#${KEY}`;
+$('#lsim').href = `/poetry-class/sim.html?room=sim#${KEY}`;
+
+function step(d) { const i = order.indexOf(st.phase); const j = i + d; if (j < 0 || j >= order.length) return; if (order[j] === 'reveal') return armReveal(); go('phase', { phase: order[j] }); }
+let armed = 0;
+function armReveal() {
+  if (Date.now() - armed < 3000) { armed = 0; $('#arm').textContent = ''; go('phase', { phase: 'reveal' }); return; }
+  armed = Date.now(); $('#arm').textContent = 'Press again to reveal the whole poem';
+  setTimeout(() => { if (Date.now() - armed >= 3000) $('#arm').textContent = ''; }, 3100);
+}
+addEventListener('keydown', (e) => {
+  if (!st || e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') step(1);
+  else if (e.key === 'ArrowLeft') step(-1);
+  else if (e.key === 's' || e.key === 'S') go('skip');
+  else if (e.key === 'p' || e.key === 'P') go('pause');
+  else if (e.key === 'r' || e.key === 'R') armReveal();
+  else if (e.key === 'e' || e.key === 'E') open(`/poetry-class/export.html${RQ}#${KEY}`, '_blank');
+});
+
+function render() {
+  document.querySelectorAll('#phases button').forEach(b => b.classList.toggle('cur', b.dataset.p === st.phase));
+  if (document.activeElement !== $('#exp')) $('#exp').value = st.expected;
+  if (document.activeElement !== $('#tot')) $('#tot').value = Math.round(st.totalSec / 60);
+  if (document.activeElement !== $('#hook') && !$('#hook').value) $('#hook').value = st.webhook || '';
+  const ppl = [...st.people].sort((a, b) => (a.role === 'sophia' ? -1 : 0) - (b.role === 'sophia' ? -1 : 0) || a.n - b.n);
+  const studs = ppl.filter(p => p.role === 'student');
+  const soph = ppl.find(p => p.role === 'sophia');
+  $('#dots').innerHTML = ppl.map(p => `<i style="background:${colorOf(p.color, p.role === 'sophia')}" class="${p.online ? '' : 'off'}" title="${p.online ? 'online' : 'not seen lately'}"></i>`).join('');
+  const m1 = studs.filter(p => p.memSent).length, m2 = studs.filter(p => p.img).length;
+  $('#roomtxt').innerHTML = `${studs.length} of ${st.expected} students joined · Sophia ${soph ? '<span class="ok">✓</span>' : '<span class="warn">not joined</span>'}<br><span class="muted">Memories ${m1}/${studs.length} · Images ${m2}/${studs.length}${soph ? ` · Sophia’s picture ${soph.answered ? '✓' : '–'}` : ''}</span>`;
+  $('#hdr').textContent = st.revealed ? 'Revealed' : `Move: ${st.phase}`;
+  $('#purl').textContent = (st.publicUrl || location.origin + '/poetry-class' + RQ).replace(/^https?:\/\//, '');
+  $('#hdr').textContent += RQ.includes('room=') ? ' · TEST ROOM ' + RQ : '';
+  // typewriter
+  const pend = st.turns.filter(t => t.status === 'pending' || t.status === 'writing').length;
+  const left = st.totalSec * 1000 - st.tw.elapsed;
+  $('#left').textContent = st.tw.started ? fmt(left) + ' left' : fmt(st.totalSec * 1000);
+  $('#per').textContent = pend ? `about ${fmt(left / pend)} per turn · ${pend} writers to go${st.tw.paused ? ' · PAUSED' : ''}${st.tw.done ? ' · all done' : ''}` : (st.tw.done ? 'every line is in' : '');
+  $('#pause').textContent = st.tw.paused ? 'Resume (P)' : 'Pause (P)';
+  const now = sync.serverNow();
+  $('#q').innerHTML = st.turns.length ? st.turns.map((t, i) => {
+    const c = colorOf(t.color, t.sophia);
+    const label = t.kind === 'first' ? 'Sophia · first line' : t.kind === 'last' ? 'Sophia · last line' : `Student ${t.color + 1}`;
+    const what = t.status === 'writing' ? `writing · ${fmt(t.end - now)}` : t.status === 'sent' ? (t.tokens ? t.tokens.map(w => typeof w === 'string' ? esc(w) : '▬').join(' ') : 'sent') : t.status;
+    const btn = t.status === 'pending' ? `<button data-t="${t.id}">skip</button>` : t.status === 'skipped' ? `<button data-t="${t.id}">un-skip</button>` : '';
+    return `<div class="${t.status === 'writing' ? 'now' : ''}"><i style="background:${c}"></i><span class="${t.status === 'skipped' ? 'skipped' : ''}">${i + 1}. ${label}</span><span class="t">${what}</span>${btn}</div>`;
+  }).join('') : '<span class="muted">The order is made when you go to Move 3.</span>';
+  $('#q').querySelectorAll('button[data-t]').forEach(b => b.onclick = () => go('turnskip', { turn: b.dataset.t }));
+  // people
+  $('#people').innerHTML = ppl.map(p => `<div class="${p.online ? '' : 'off'}"><i class="dot" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${colorOf(p.color, p.role === 'sophia')}"></i><span>${p.role === 'sophia' ? 'Sophia' : 'Student ' + (p.color + 1)}${p.optOut ? ' · passing' : ''}${p.online ? '' : ' · not seen lately'}</span>
+    <span style="margin-left:auto"></span>${p.role === 'sophia' ? `<button data-c="${p.cid}" data-r="student">make student</button>` : `<button data-c="${p.cid}" data-r="sophia">make Sophia</button>`}<button data-c="${p.cid}" data-x="1">remove</button></div>`).join('') || '<span class="muted">Nobody yet.</span>';
+  $('#people').querySelectorAll('button').forEach(b => b.onclick = () => b.dataset.x ? go('remove', { cid: b.dataset.c }) : go('role', { cid: b.dataset.c, role: b.dataset.r }));
+  $('#hookst').innerHTML = st.webhook ? `${(st.log || []).length} items logged · <span class="${pumpErr ? 'warn' : 'ok'}">${pumpErr || 'mirroring'}</span>` : '<span class="warn">Not set. Lines are still saved in the database.</span>';
+}
+setInterval(() => { if (st) render(); }, 1000);
+
+// Mirror every logged submission to the Google Doc (the Apps Script ignores repeats by id).
+let pumping = false, pumpErr = '';
+const doneKey = () => 'poem_pumped_' + (st && st.epoch);
+async function pump() {
+  if (pumping || !st || !st.webhook || !st.log) return;
+  pumping = true;
+  try {
+    let done; try { done = new Set(JSON.parse(store.get(doneKey()) || '[]')); } catch { done = new Set(); }
+    for (const item of st.log) {
+      if (done.has(item.id)) continue;
+      try {
+        await fetch(st.webhook, { method: 'POST', mode: 'no-cors', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ ...item, via: 'control panel' }) });
+        done.add(item.id); store.set(doneKey(), JSON.stringify([...done].slice(-600))); pumpErr = '';
+      } catch (e) { pumpErr = 'could not reach the doc, retrying'; break; }
+      await sleep(250);
+    }
+  } finally { pumping = false; }
+}
+setInterval(pump, 10000);

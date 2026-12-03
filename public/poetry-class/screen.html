@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Poem · screen</title>
+<link rel="stylesheet" href="/poetry-class/style.css">
+<style>
+html, body { overflow: hidden; cursor: none; }
+body.cur { cursor: default; }
+.view { position: fixed; inset: 0; display: none; }
+.view.on { display: flex; }
+.qr { position: fixed; left: 2.2vh; bottom: 2.2vh; display: flex; align-items: center; gap: 1.4vh; z-index: 5; opacity: .9; transition: opacity .6s; }
+.qr .code { width: 11vh; height: 11vh; }
+.qr .code svg { width: 100%; height: 100%; display: block; border-radius: .6vh; }
+.qr span { font: 1.7vh/1.3 var(--f); color: var(--ink2); max-width: 22vh; word-break: break-all; }
+.hideqr .qr { opacity: 0; pointer-events: none; }
+#join { align-items: center; justify-content: center; gap: 8vh; }
+#join .bigqr { width: 46vh; height: 46vh; }
+#join .bigqr svg { width: 100%; height: 100%; display: block; border-radius: 1.4vh; }
+#join h1 { font: 500 9vh/1.02 var(--f); margin: 0 0 3vh; letter-spacing: -.01em; }
+#join .url { font: 3vh var(--f); color: var(--ink2); margin: 0 0 4vh; }
+.dots { display: flex; flex-wrap: wrap; gap: 1.2vh; max-width: 70vh; }
+.dots i { width: 2.6vh; height: 2.6vh; border-radius: 50%; transition: opacity .6s, transform .6s; }
+.dots i.off { opacity: .16; transform: scale(.8); }
+#m1 { flex-direction: column; align-items: center; justify-content: center; gap: 5vh; padding: 6vh 10vw; }
+#m1 h1 { font: 500 6.4vh/1.15 var(--f); margin: 0; text-align: center; text-wrap: balance; transition: opacity .8s; }
+#m1 canvas { width: 80vw; height: 60vh; display: none; }
+#m1.has canvas { display: block; }
+#m1.has h1 { display: none; }
+#m2 { align-items: stretch; }
+#m2 .left { flex: 1; display: flex; align-items: center; justify-content: center; padding: 6vh 3vw 6vh 6vw; }
+#m2 .left canvas { width: 100%; height: 80vh; }
+#m2 .right { flex: 1; padding: 6vh 6vw 6vh 2vw; display: flex; }
+#board { align-items: center; justify-content: center; gap: 5vw; padding: 4vh 5vw; }
+.card { height: 92vh; aspect-ratio: 2 / 3; background: var(--card); border-radius: .4vh; box-shadow: 0 .2vh .4vh rgba(30, 36, 32, .06), 0 2vh 6vh rgba(30, 36, 32, .10); position: relative; flex: none; }
+.card canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#board .side { flex: 1; height: 92vh; display: flex; max-width: 62vh; }
+.mosaic { flex: 1; display: grid; gap: 1vh; min-height: 0; }
+.mosaic div { border-radius: .5vh; overflow: hidden; min-height: 0; min-width: 0; box-shadow: inset 0 0 0 .5vh var(--c); background: #e8e6df; position: relative; animation: tileIn .9s cubic-bezier(.2, .8, .2, 1); }
+.mosaic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mosaic div::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 .5vh var(--c); border-radius: .5vh; pointer-events: none; }
+@keyframes tileIn { from { opacity: 0; transform: scale(.92); } }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; height: .5vh; background: transparent; }
+.net { width: 1.2vh; height: 1.2vh; }
+</style>
+</head>
+<body>
+<div class="net" id="net"></div>
+<div class="qr" id="qr"><div class="code" id="qrc"></div><span id="qru"></span></div>
+<section class="view" id="join">
+  <div class="bigqr" id="bigqr"></div>
+  <div><h1>Write a poem<br>with us</h1><p class="url" id="url"></p><div class="dots" id="jdots"></div></div>
+</section>
+<section class="view" id="m1"><h1>Where has this class taken place?</h1><canvas id="ans1"></canvas><div class="dots" id="m1dots"></div></section>
+<section class="view" id="m2"><div class="left"><canvas id="ans2"></canvas></div><div class="right"><div class="mosaic" id="mos2"></div></div></section>
+<section class="view" id="board"><div class="card"><canvas id="poem"></canvas></div><div class="side"><div class="mosaic" id="mos"></div></div></section>
+<script type="module" src="/poetry-class/screen.js"></script>
+</body>
+</html>

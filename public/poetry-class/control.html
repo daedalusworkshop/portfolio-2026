@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Poem · control</title>
+<link rel="stylesheet" href="/poetry-class/style.css">
+<style>
+body { font-size: 16px; }
+main { max-width: 1100px; margin: 0 auto; padding: 22px max(16px, env(safe-area-inset-left, 0px)) 60px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; justify-content: space-between; }
+h1 { font: 500 30px var(--f); margin: 0; }
+.box { background: #fff; border: 1px solid var(--rule); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.box h2 { font: 600 13px var(--f); letter-spacing: .1em; text-transform: uppercase; color: var(--ink2); margin: 0; }
+.wide { grid-column: 1 / -1; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button { border: 1.5px solid var(--rule); background: #fff; border-radius: 10px; padding: 8px 13px; cursor: pointer; font: 500 15px var(--f); }
+button.pri { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+button.cur { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+button:disabled { opacity: .4; }
+input[type=number], input[type=text] { font: 500 18px var(--f); border: 1.5px solid var(--rule); border-radius: 10px; padding: 6px 10px; width: 90px; background: #fff; }
+input.long { width: 100%; font-size: 14px; }
+.dots { display: flex; flex-wrap: wrap; gap: 6px; }
+.dots i { width: 14px; height: 14px; border-radius: 50%; }
+.dots i.off { opacity: .25; }
+.q { display: flex; flex-direction: column; gap: 3px; max-height: 340px; overflow: auto; font-size: 15px; }
+.q div { display: flex; gap: 8px; align-items: center; padding: 3px 4px; border-radius: 6px; }
+.q div.now { background: #f1efe8; font-weight: 600; }
+.q i { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.q .t { margin-left: auto; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.q .skipped { opacity: .45; text-decoration: line-through; }
+.q button { padding: 1px 7px; font-size: 12px; }
+.big { font: 600 34px var(--f); font-variant-numeric: tabular-nums; }
+.muted { color: var(--ink2); font-size: 14px; }
+kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #f6f7f4; }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 15px; }
+.people { display: flex; flex-direction: column; gap: 4px; max-height: 300px; overflow: auto; font-size: 14px; }
+.people div { display: flex; gap: 8px; align-items: center; }
+.people .off { opacity: .45; }
+.warn { color: #b3441e; }
+.ok { color: #2f7a3b; }
+#arm { color: #b3441e; font-weight: 600; }
+details summary { cursor: pointer; color: var(--ink2); }
+</style>
+</head>
+<body>
+<div class="net" id="net"></div>
+<main id="main">
+  <header><h1>Class poem · control</h1><span class="muted" id="hdr"></span></header>
+  <div class="box">
+    <h2>Room</h2>
+    <div class="row"><input type="number" id="exp" min="0" max="200"><span>students expected</span></div>
+    <div class="dots" id="dots"></div>
+    <div id="roomtxt"></div>
+  </div>
+  <div class="box">
+    <h2>Moves</h2>
+    <div class="row" id="phases"></div>
+    <div class="row"><button id="back">← Back</button><button class="pri" id="next">Next move →</button></div>
+    <div class="row"><button id="reveal">Reveal (R twice)</button><span id="arm"></span></div>
+  </div>
+  <div class="box">
+    <h2>Typewriter</h2>
+    <div class="row"><input type="number" id="tot" min="1" max="60" step="1"><span>minutes total</span></div>
+    <div class="row"><span class="big" id="left">–</span><span class="muted" id="per"></span></div>
+    <div class="row"><button id="skip">Skip current (S)</button><button id="pause">Pause (P)</button><button id="addmin">+1 min</button></div>
+  </div>
+  <div class="box wide">
+    <h2>Turn order</h2>
+    <div class="q" id="q"></div>
+  </div>
+  <div class="box">
+    <h2>Keys</h2>
+    <div class="keys"><kbd>→</kbd><span>next move</span><kbd>←</kbd><span>back a move</span><kbd>S</kbd><span>skip the current writer</span><kbd>P</kbd><span>pause or resume</span><kbd>R R</kbd><span>reveal (press twice)</span><kbd>E</kbd><span>open the 4×6 export</span></div>
+  </div>
+  <div class="box">
+    <h2>Links</h2>
+    <div class="muted">Phones: <b id="purl"></b></div>
+    <div class="row"><a id="lscreen" target="_blank">Projector</a> · <a id="lsim" target="_blank">Room simulator</a> · <a id="lexp" target="_blank">4×6 export</a></div>
+  </div>
+  <div class="box">
+    <h2>Google Doc backup</h2>
+    <input class="long" type="text" id="hook" placeholder="Paste the Apps Script web app URL">
+    <div class="row"><button id="savehook">Save</button><button id="testhook">Send a test line</button></div>
+    <div class="muted" id="hookst"></div>
+  </div>
+  <div class="box wide">
+    <h2>People</h2>
+    <div class="people" id="people"></div>
+  </div>
+  <div class="box wide">
+    <details><summary>Danger zone</summary>
+      <div class="row" style="margin-top:10px"><input type="text" id="rst" placeholder="type RESET" style="width:140px"><button id="reset">Clear the room</button></div>
+    </details>
+  </div>
+</main>
+<script type="module" src="/poetry-class/control.js"></script>
+</body>
+</html>

@@ -13,6 +13,7 @@ const eslintConfig = [
       'build/**',
       'next-env.d.ts',
       'public/zinemaker/**',
+      'public/poetry-class/**',
     ],
   },
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
