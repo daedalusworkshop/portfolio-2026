@@ -43,6 +43,10 @@ body.cur { cursor: default; }
 .mosaic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .mosaic div::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 .35vh var(--c); border-radius: 0; pointer-events: none; }
 @keyframes tileIn { from { opacity: 0; } }
+.nudge { position: fixed; left: 50%; bottom: 4vh; transform: translateX(-50%); display: flex; align-items: center; gap: 1.6vh; padding: 1.4vh 2.6vh; border: 1px solid var(--c, #fff); color: var(--ink); font: italic 400 3vh/1 var(--f); letter-spacing: .04em; background: #000; opacity: 0; transition: opacity 1.6s var(--ease); pointer-events: none; z-index: 6; }
+.nudge.on { opacity: 1; }
+.nudge i { width: 1.8vh; height: 1.8vh; border-radius: 50%; background: var(--c, #fff); animation: breathe 2.4s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .25; transform: scale(.8); } }
 #bar { position: fixed; left: 0; right: 0; bottom: 0; height: .5vh; background: transparent; }
 .net { width: 1.2vh; height: 1.2vh; }
 </style>
@@ -50,6 +54,7 @@ body.cur { cursor: default; }
 <body>
 <div class="net" id="net"></div>
 <div class="qr" id="qr"><div class="code" id="qrc"></div><span id="qru"></span></div>
+<div class="nudge" id="nudge"><i></i><span>your turn, whenever you're ready</span></div>
 <section class="view" id="join">
   <div class="bigqr" id="bigqr"></div>
   <div><h1>Write a poem<br>with us</h1><p class="url" id="url"></p><div class="dots" id="jdots"></div></div>
