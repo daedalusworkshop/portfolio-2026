@@ -40,9 +40,9 @@ const dateLine = () => new Date().toLocaleDateString('en-US', { month: 'long', d
 
 async function draw(st) {
   const s = JSON.stringify([st.v, st.revealed]); if (s === sig) return; sig = s;
-  const C = 1200, R = 1800, M = 90, foot = 130;
+  const C = 1200, R = 1800, M = 90, foot = M;
   const people = st.people.filter(p => p.img);
-  // One card: the collage across the top, the poem below, one line at the bottom.
+  // One card: the collage across the top, the poem below.
   const collageH = people.length ? Math.round((R - foot) * 0.36) : 0;
   const poemTop = people.length ? M + collageH + 40 : M;
   const poemH = R - foot - poemTop;
@@ -71,9 +71,7 @@ async function draw(st) {
   card.set(toks, { animate: false }); card.draw();
   c.drawImage(pc, 0, poemTop);
   const pt = (card.size / 300 * 72).toFixed(1);
-  $('#info').innerHTML = (st.revealed ? '' : '<span class="warn">Not revealed yet, so hidden words show as bars. Press R twice first.</span> ') + `Poem set at ${pt} pt${+pt < 11 ? ' <span class="warn">(small; fewer or shorter lines would print larger)</span>' : ''}.`;
-  c.fillStyle = 'rgba(255,255,255,.55)'; c.font = 'italic 400 36px Newsreader, Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  c.fillText(`for Sophia, from your poetry class · ${dateLine()}`, C / 2, R - 60);
+  $('#info').innerHTML = (st.revealed || !st.hide ? '' : '<span class="warn">Not revealed yet, so hidden words show as bars. Press R twice first.</span> ') + `Poem set at ${pt} pt${+pt < 11 ? ' <span class="warn">(small; fewer or shorter lines would print larger)</span>' : ''}.`;
   $('#out').toBlob(b => { const a = $('#d1'); if (a.href) URL.revokeObjectURL(a.href); a.href = URL.createObjectURL(b); }, 'image/png');
 }
 </script>

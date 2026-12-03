@@ -279,6 +279,11 @@ function buildPick(turnId, root, inline) {
   const update = () => {
     const t = st.turns.find(x => x.id === turnId); if (!t || !t.text) return;
     const ws = words(t.text);
+    if (!st.hide) { // every word shows: just the sent line, in your color
+      $('#lbl', card).textContent = t.kind === 'first' ? 'Your first line' : t.kind === 'last' ? 'Your last line' : 'Sent';
+      $('#w', card).innerHTML = `<span style="color:var(--me)">${ws.map(esc).join(' ')}</span>`;
+      $('#s', card).textContent = 'It’s on the screen.'; $('#extra', card).innerHTML = ''; return;
+    }
     const local = ui.picks[turnId];
     if (local && sameArr(local, t.shown)) delete ui.picks[turnId];
     const shown = new Set(ui.picks[turnId] || t.shown);
@@ -372,7 +377,7 @@ async function autoStep() {
       else sync.act('send', { turn: w.id, text: pickW(3 + Math.floor(Math.random() * 3)).slice(0, 32) });
     }
     const sent = myTurns().find(t => t.status === 'sent' && !ui.picks[t.id] && Math.random() < 0.3);
-    if (sent && !st.revealed) { const k = words(sent.text).length; const sh = [...new Set([0, Math.floor(Math.random() * k)])]; ui.picks[sent.id] = sh.sort(); sync.act('pick', { turn: sent.id, shown: ui.picks[sent.id] }); }
+    if (sent && !st.revealed && st.hide) { const k = words(sent.text).length; const sh = [...new Set([0, Math.floor(Math.random() * k)])]; ui.picks[sent.id] = sh.sort(); sync.act('pick', { turn: sent.id, shown: ui.picks[sent.id] }); }
   } finally { autoBusy = false; }
 }
 // Real photos for the simulator, in the shapes people actually bring:
