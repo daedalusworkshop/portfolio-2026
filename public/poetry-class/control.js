@@ -78,6 +78,13 @@ function render() {
   $('#people').innerHTML = ppl.map(p => `<div class="${p.online ? '' : 'off'}"><i class="dot" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${colorOf(p.color, p.role === 'sophia')}"></i><span>${p.role === 'sophia' ? 'Sophia' : 'Student ' + (p.color + 1)}${p.optOut ? ' · passing' : ''}${p.online ? '' : ' · not seen lately'}</span>
     <span style="margin-left:auto"></span>${p.role === 'sophia' ? `<button data-c="${p.cid}" data-r="student">make student</button>` : `<button data-c="${p.cid}" data-r="sophia">make Sophia</button>`}<button data-c="${p.cid}" data-x="1">remove</button></div>`).join('') || '<span class="muted">Nobody yet.</span>';
   $('#people').querySelectorAll('button').forEach(b => b.onclick = () => b.dataset.x ? go('remove', { cid: b.dataset.c }) : go('role', { cid: b.dataset.c, role: b.dataset.r }));
+  const KIND = { memories: 'memories', answer: 'answer', line: 'line', first: 'first line', last: 'last line', img: 'image', test: 'test' };
+  const log = (st.log || []).filter(x => x.kind !== 'test');
+  const rsig = log.length + ':' + (log.length ? log[log.length - 1].id : '');
+  if ($('#resp').dataset.sig !== rsig) {
+    $('#resp').dataset.sig = rsig; $('#respn').textContent = log.length ? '· ' + log.length : '';
+    $('#resp').innerHTML = log.length ? log.slice().reverse().map(x => `<div><span class="who">${esc(x.who)} · ${esc(KIND[x.kind] || x.kind)} · ${esc(new Date(x.time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))}</span><p>${esc(x.text)}</p></div>`).join('') : '<span class="muted">Nothing yet. Memories, Sophia\'s answer and every poem line appear here as they come in, full text.</span>';
+  }
   $('#hookst').innerHTML = st.webhook ? `${(st.log || []).length} items logged · <span class="${pumpErr ? 'warn' : 'ok'}">${pumpErr || 'mirroring'}</span>` : '<span class="warn">Not set. Lines are still saved in the database.</span>';
 }
 setInterval(() => { if (st) render(); }, 1000);

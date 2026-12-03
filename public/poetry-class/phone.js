@@ -286,7 +286,7 @@ function buildPick(turnId, root, inline) {
     const s = $('#s', card);
     if (st.revealed) s.textContent = 'The poem is revealed.';
     else if (live) s.textContent = `${shown.size} ${shown.size === 1 ? 'word' : 'words'} on the screen.`;
-    else s.textContent = `On the screen in ${fmt(t.lastPub + st.cooldown - sync.serverNow())}`;
+    else s.textContent = 'Sending…';
     card.querySelectorAll('#w button').forEach(b => b.onclick = () => {
       if (st.revealed) return;
       const j = +b.dataset.j; const cur = new Set(ui.picks[turnId] || t.shown);
