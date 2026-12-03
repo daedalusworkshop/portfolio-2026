@@ -3,7 +3,7 @@
 // state object and the current time, so the same code runs on Vercel and on a laptop.
 import crypto from 'crypto';
 
-const MAX_CHARS = 32, MAX_SHOWN = 4, DEFAULT_SHOWN = 3, PICK_COOLDOWN = 30000, MIN_TURN = 20000, FLOOD_GRACE = 2500;
+const MAX_CHARS = 32, MAX_SHOWN = 4, DEFAULT_SHOWN = 3, PICK_COOLDOWN = 0, MIN_TURN = 20000, FLOOD_GRACE = 2500;
 const PHASES = ['join', 'm1', 'm2', 'm3', 'm4', 'reveal'];
 const rid = (n = 8) => crypto.randomBytes(n).toString('hex').slice(0, n);
 

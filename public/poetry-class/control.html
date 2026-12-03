@@ -42,6 +42,10 @@ kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--rule); border-
 .ok { color: #7FA300; }
 #arm { color: #F38400; font-weight: 600; }
 details summary { cursor: pointer; color: var(--ink2); }
+.resp { display: flex; flex-direction: column; gap: 14px; max-height: 70vh; overflow: auto; }
+.resp div { border-top: 1px solid var(--rule); padding-top: 10px; }
+.resp .who { font-size: 12px; letter-spacing: .2em; text-transform: lowercase; color: var(--ink2); }
+.resp p { margin: 4px 0 0; white-space: pre-wrap; font-style: italic; color: var(--ink); }
 </style>
 </head>
 <body>
@@ -84,6 +88,10 @@ details summary { cursor: pointer; color: var(--ink2); }
     <input class="long" type="text" id="hook" placeholder="Paste the Apps Script web app URL">
     <div class="row"><button id="savehook">Save</button><button id="testhook">Send a test line</button></div>
     <div class="muted" id="hookst"></div>
+  </div>
+  <div class="box wide">
+    <h2>Everyone's responses <span class="muted" id="respn"></span></h2>
+    <div id="resp" class="resp"></div>
   </div>
   <div class="box wide">
     <h2>People</h2>
