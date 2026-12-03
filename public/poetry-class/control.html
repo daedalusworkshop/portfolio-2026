@@ -63,6 +63,7 @@ details summary { cursor: pointer; color: var(--ink2); }
     <div class="row" id="phases"></div>
     <div class="row"><button id="back">← Back</button><button class="pri" id="next">Next move →</button></div>
     <div class="row"><button id="reveal">Reveal (R twice)</button><span id="arm"></span></div>
+    <label class="row muted"><input type="checkbox" id="hide"> Hide words until the reveal (writers pick up to 4 to show)</label>
   </div>
   <div class="box">
     <h2>Typewriter</h2>
@@ -76,7 +77,7 @@ details summary { cursor: pointer; color: var(--ink2); }
   </div>
   <div class="box">
     <h2>Keys</h2>
-    <div class="keys"><kbd>→</kbd><span>next move</span><kbd>←</kbd><span>back a move</span><kbd>S</kbd><span>skip the current writer</span><kbd>P</kbd><span>pause or resume</span><kbd>R R</kbd><span>reveal (press twice)</span><kbd>E</kbd><span>open the 4×6 export</span></div>
+    <div class="keys"><kbd>→</kbd><span>next move</span><kbd>←</kbd><span>back a move</span><kbd>S</kbd><span>skip the current writer</span><kbd>P</kbd><span>pause or resume</span><kbd>R R</kbd><span id="rkey">reveal (press twice)</span><kbd>E</kbd><span>open the 4×6 export</span></div>
   </div>
   <div class="box">
     <h2>Links</h2>
@@ -91,6 +92,7 @@ details summary { cursor: pointer; color: var(--ink2); }
   </div>
   <div class="box wide">
     <h2>Everyone's responses <span class="muted" id="respn"></span></h2>
+    <div class="row"><button id="dl">Download everything</button><span class="muted">Text and JSON. Photos stay saved on the server; links are in the files.</span></div>
     <div id="resp" class="resp"></div>
   </div>
   <div class="box wide">

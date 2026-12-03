@@ -12,7 +12,7 @@ function fresh(keep = {}) {
     v: 1, epoch: rid(6), phase: 'join', expected: keep.expected || 18, totalSec: keep.totalSec || 600,
     people: {}, seq: 0, sophia: null, turns: [], built: false,
     tw: { started: null, pausedAt: null, paused: 0, cur: -1, done: false },
-    revealed: false, webhook: keep.webhook || '', controlKey: keep.controlKey || rid(6), publicUrl: keep.publicUrl || '',
+    revealed: false, hide: !!keep.hide, webhook: keep.webhook || '', controlKey: keep.controlKey || rid(6), publicUrl: keep.publicUrl || '',
     seenActions: [], log: [], logSeq: 0,
   };
 }
@@ -33,7 +33,7 @@ function backup(S, now, kind, p, text, id) {
   if (!text) return;
   ++S.logSeq;
   S.log.push({ id: id || (S.epoch + '-' + S.logSeq), time: new Date(now).toISOString(), who: personLabel(p), kind, text });
-  if (S.log.length > 400) S.log.splice(0, S.log.length - 400);
+  if (S.log.length > 3000) S.log.splice(0, S.log.length - 3000);
 }
 
 function makeTurn(cid, kind) { return { id: rid(6), cid, kind, status: 'pending', text: '', draft: '', shown: [], pub: [], lastPub: 0, start: 0, end: 0, sentAt: 0 }; }
@@ -165,7 +165,7 @@ function act(S, cid, a, now) {
       if (now - t.lastPub >= PICK_COOLDOWN) { t.pub = sh.slice(); t.lastPub = now; }
       return true;
     }
-    case 'img': if (!p) return false; p.img = a.id; backup(S, now, 'image', p, '(image added to the collage)'); return true;
+    case 'img': if (!p) return false; p.img = a.id; backup(S, now, 'image', p, 'photo ' + a.id); return true;
     case 'ping': return !!p;
   }
   return false;
@@ -199,6 +199,7 @@ function admin(S, a, now) {
     case 'webhook': S.webhook = String(a.url || '').trim().slice(0, 500); return true;
     case 'publicUrl': S.publicUrl = String(a.url || '').trim().slice(0, 300); return true;
     case 'testdoc': backup(S, now, 'test', null, 'Backup check from the control panel at ' + new Date(now).toISOString()); return true;
+    case 'hide': S.hide = !!a.on; return true; // exquisite-corpse mode: only picked words show until the reveal
     case 'restart': { // back to the start, everyone stays joined with their color and role
       const keep = { people: S.people, sophia: S.sophia, seq: S.seq };
       for (const p of Object.values(keep.people)) Object.assign(p, { memories: '', memSent: false, answer: '', img: null, optOut: false });
@@ -215,7 +216,7 @@ function turnView(S, t, viewer, full) {
   if (t.status === 'writing') { o.start = S.tw.started + S.tw.paused + t.start; o.end = S.tw.started + S.tw.paused + t.end; o.paused = !!S.tw.pausedAt; o.typing = !!(t.draft && t.draft.trim()); }
   if (t.status === 'sent') {
     const w = words(t.text);
-    if (full || S.revealed) o.tokens = w;
+    if (full || S.revealed || !S.hide) o.tokens = w;
     else { const set = new Set(t.pub); o.tokens = w.map((x, j) => set.has(j) ? x : x.length); }
   }
   if (viewer && viewer === t.cid) { o.mine = true; o.text = t.text; o.shown = t.shown; o.pub = t.pub; o.lastPub = t.lastPub; if (t.status === 'writing') o.draft = t.draft; }
@@ -225,7 +226,7 @@ function view(S, cid, role, now, extra = {}) {
   const isCtl = role === 'control';
   const me = cid && S.people[cid] && !S.people[cid].removed ? S.people[cid] : null;
   const o = {
-    v: S.v, epoch: S.epoch, now, phase: S.phase, expected: S.expected, totalSec: S.totalSec, revealed: S.revealed,
+    v: S.v, epoch: S.epoch, now, phase: S.phase, expected: S.expected, totalSec: S.totalSec, revealed: S.revealed, hide: !!S.hide,
     maxChars: MAX_CHARS, maxShown: MAX_SHOWN, cooldown: PICK_COOLDOWN, webhook: S.webhook, publicUrl: S.publicUrl,
     tw: { started: !!S.tw.started, elapsed: twElapsed(S, now), paused: !!S.tw.pausedAt, cur: S.tw.cur, done: S.tw.done },
     people: Object.values(S.people).filter(p => p.role && !p.removed).map(p => ({ role: p.role, color: p.color, memSent: p.memSent, answered: !!p.answer, img: p.img || null, online: now - (extra.seen && extra.seen[p.cid] || p.seen || 0) < 30000, ...(isCtl ? { cid: p.cid, n: p.n, optOut: p.optOut } : {}) })),

@@ -136,7 +136,7 @@ function redisStore(room = '') {
     },
     async cas(prev, json, ver, dl) { const [r] = await pipe([['EVAL', CAS, '3', K.state, K.ver, K.dl, prev, json, ver, dl]]); return r === 1; },
     async getSeen() { const [h] = await pipe([['HGETALL', K.seen]]); const o = {}; if (Array.isArray(h)) for (let i = 0; i < h.length; i += 2) o[h[i]] = +h[i + 1]; else if (h) for (const k in h) o[k] = +h[k]; return o; },
-    async putImg(id, data) { await pipe([['SET', prefix + 'img:' + id, data, 'EX', '1209600']]); },
+    async putImg(id, data) { /* kept for good: everything students give is saved */ await pipe([['SET', prefix + 'img:' + id, data]]); },
     async getImg(id) { const [d] = await pipe([['GET', prefix + 'img:' + id]]); return d; },
   };
 }
