@@ -9,13 +9,13 @@ const views = ['join', 'm1', 'm2', 'board'];
 const INKW = 'rgba(255,255,255,.88)';
 const ans1 = new Card($('#ans1'), { ink: INKW, align: 'center', maxSize: 0.045, minSize: 0.012, padX: 0.02, padY: 0.04, lineGap: 1.3 });
 const ans2 = new Card($('#ans2'), { ink: INKW, align: 'left', maxSize: 0.075, minSize: 0.02, padX: 0.02, padY: 0.04, lineGap: 1.3 });
-const poem = new Card($('#poem'), { ink: INKW });
+const poem = new Card($('#poem'), { ink: INKW, rows: 24 });
 poem.live = () => {
   const t = st && st.turns.find(t => t.status === 'writing'); if (!t) return 1;
   const now = sync.serverNow(); return (t.end - now) / Math.max(1, t.end - t.start);
 };
 
-const sync = new Sync({ role: 'screen', interval: 900, onState: (s) => { st = s; render(); }, onNet: (s) => { $('#net').className = 'net' + (s === 'down' ? ' down' : ''); } });
+const sync = new Sync({ role: 'screen', interval: 500, onState: (s) => { st = s; render(); }, onNet: (s) => { $('#net').className = 'net' + (s === 'down' ? ' down' : ''); } });
 
 function phoneUrl() { return st.publicUrl || (location.origin + '/poetry-class' + location.search); }
 function render() {

@@ -199,6 +199,11 @@ function admin(S, a, now) {
     case 'webhook': S.webhook = String(a.url || '').trim().slice(0, 500); return true;
     case 'publicUrl': S.publicUrl = String(a.url || '').trim().slice(0, 300); return true;
     case 'testdoc': backup(S, now, 'test', null, 'Backup check from the control panel at ' + new Date(now).toISOString()); return true;
+    case 'restart': { // back to the start, everyone stays joined with their color and role
+      const keep = { people: S.people, sophia: S.sophia, seq: S.seq };
+      for (const p of Object.values(keep.people)) Object.assign(p, { memories: '', memSent: false, answer: '', img: null, optOut: false });
+      const k = fresh(S); for (const key of Object.keys(S)) delete S[key]; Object.assign(S, k, keep);
+    } return true;
     case 'reset': if (a.confirm !== 'RESET') return false; { const k = fresh(S); for (const key of Object.keys(S)) delete S[key]; Object.assign(S, k); } return true;
   }
   return false;

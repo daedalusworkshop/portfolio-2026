@@ -77,6 +77,11 @@ function screenKey() {
   return 'hello';
 }
 function render() {
+  // A new room (Start over or a reset) clears what this phone remembered from the last run.
+  if (st && st.epoch && store.get('poem_epoch') !== st.epoch) {
+    if (store.get('poem_epoch')) { for (const k of ['poem_m1', 'poem_m1s', 'poem_flooded', 'poem_draft_first']) store.set(k, ''); ui.flooded = new Set(); ui.picks = {}; ui.nudged = new Set(); ui.imgBusy = false; curKey = null; }
+    store.set('poem_epoch', st.epoch);
+  }
   paint();
   const key = screenKey();
   if (key !== curKey) {
@@ -172,7 +177,7 @@ function build(key, oldKey) {
       return { update() { const t = myTurns()[0]; const i = t ? st.turns.findIndex(x => x.id === t.id) : -1; $('#n', el).textContent = i >= 0 ? i + 1 : '–'; $('#of', el).textContent = `of ${st.turns.length}`; memBlock($('#mem', el)); } };
     }
     case 'wait': {
-      const el = mount(`<div class="scr center"><p class="big" id="n"></p><p class="bigl" id="lbl"></p><div class="spacer"></div><div class="mem" id="mem"></div><button class="link" id="pass">I’d rather pass</button></div>`);
+      const el = mount(`<div class="scr center"><div class="spacer"></div><p class="big" id="n"></p><p class="bigl" id="lbl"></p><div class="spacer"></div><div class="mem" id="mem"></div><button class="link" id="pass">I’d rather pass</button></div>`);
       $('#pass', el).onclick = () => { $('#pass', el).textContent = 'Passing…'; sync.act('optout', { on: true }); };
       memBlock($('#mem', el));
       return { update() {
@@ -356,7 +361,7 @@ async function autoStep() {
     if (!m || !m.role) { sync.act('join', { role: n === 0 ? 'sophia' : 'student' }); return; }
     if (st.phase === 'm1' && m.role === 'sophia' && !m.answer) sync.act('answer', { text: 'test picture of the room from the simulator' });
     if (st.phase === 'm1' && m.role === 'student' && !m.memSent) sync.act('memories', { text: `test memory ${n} ${pickW(3)}\nanother ${pickW(2)}`, final: true });
-    if (st.phase === 'm2' && m.role === 'student' && !m.img) { const data = fakeImage(n); sync.queue.push({ type: 'img', data, aid: 'img-' + cid + '-' + st.epoch, cid }); sync.flush(); }
+    if (st.phase === 'm2' && m.role === 'student' && !m.img && !ui.imgBusy) { ui.imgBusy = true; const data = Q.get('photos') === 'real' ? await realImage(n) : fakeImage(n); sync.queue.push({ type: 'img', data, aid: 'img-' + cid + '-' + st.epoch, cid }); sync.flush(); }
     if (st.phase === 'm2' && key === 'first') sync.act('first', { text: pickW(5).slice(0, 32) });
     const w = myTurns().find(t => t.status === 'writing');
     if (w && (st.phase === 'm4')) {
@@ -369,6 +374,28 @@ async function autoStep() {
     const sent = myTurns().find(t => t.status === 'sent' && !ui.picks[t.id] && Math.random() < 0.3);
     if (sent && !st.revealed) { const k = words(sent.text).length; const sh = [...new Set([0, Math.floor(Math.random() * k)])]; ui.picks[sent.id] = sh.sort(); sync.act('pick', { turn: sent.id, shown: ui.picks[sent.id] }); }
   } finally { autoBusy = false; }
+}
+// Real photos for the simulator, in the shapes people actually bring:
+// phone portraits and landscapes, screenshots, panoramas, squares, tiny saves.
+const SHAPES = [[1200, 1600], [1600, 1200], [740, 1600], [1600, 530], [530, 1600], [1000, 1000], [320, 240], [1600, 900], [900, 1350], [1400, 1050], [480, 1920], [2000, 600]];
+async function realImage(n) {
+  if (n % 9 === 8) return screenshotImage(n);
+  const [w, h] = SHAPES[n % SHAPES.length];
+  const extra = n % 5 === 3 ? '?grayscale' : n % 7 === 4 ? '?blur=2' : '';
+  try {
+    const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 8000);
+    const r = await fetch(`https://picsum.photos/seed/class-${n}-${st.epoch}/${w}/${h}${extra}`, { signal: ac.signal }); clearTimeout(to);
+    if (!r.ok) throw new Error('photo ' + r.status);
+    const b = await r.blob(); clearTimeout(to);
+    return await shrink(new File([b], 'photo.jpg', { type: b.type || 'image/jpeg' }));
+  } catch (e) { console.warn('real photo failed, using a stand-in', e); return fakeImage(n); }
+}
+function screenshotImage(n) {
+  const c = document.createElement('canvas'); c.width = 590; c.height = 1280; const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#111'; g.font = '600 34px -apple-system, Helvetica, Arial';
+  g.fillText('Notes', 40, 110); g.font = '28px -apple-system, Helvetica, Arial'; g.fillStyle = '#333';
+  ['the day we read', 'out loud in the rain', 'everyone laughed at', 'the wrong line', '', 'remember this ' + n].forEach((t, i) => g.fillText(t, 40, 190 + i * 46));
+  return c.toDataURL('image/jpeg', 0.82);
 }
 function fakeImage(n) {
   const c = document.createElement('canvas'); c.width = 400; c.height = 300 + (n % 3) * 80; const g = c.getContext('2d');

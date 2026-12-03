@@ -23,6 +23,8 @@ $('#exp').onchange = (e) => go('expected', { n: e.target.value });
 $('#tot').onchange = (e) => go('total', { min: e.target.value });
 $('#savehook').onclick = () => go('webhook', { url: $('#hook').value });
 $('#testhook').onclick = async () => { await go('webhook', { url: $('#hook').value }); go('testdoc'); };
+let rsArm = 0;
+$('#restart').onclick = () => { if (Date.now() - rsArm < 3000) { rsArm = 0; go('restart'); $('#rsarm').textContent = 'Started over.'; } else { rsArm = Date.now(); $('#rsarm').textContent = 'Press again to start over.'; } };
 $('#reset').onclick = () => { if ($('#rst').value === 'RESET') { go('reset', { confirm: 'RESET' }); $('#rst').value = ''; } };
 const RQ = location.search;
 for (const [id, path] of [['lscreen', 'screen.html'], ['lexp', 'export.html']]) $('#' + id).href = `/poetry-class/${path}${RQ}#${KEY}`;

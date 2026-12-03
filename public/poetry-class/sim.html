@@ -27,7 +27,7 @@ input { font: 500 16px var(--f); width: 64px; border: 1px solid var(--rule); bor
 <header>
   <h1>Room simulator</h1>
   <input type="number" id="n" min="1" max="40" value="18" aria-label="Number of phones"><button id="spawn">Spawn phones</button>
-  <button id="auto">Auto-play: off</button>
+  <button id="auto">Auto-play: off</button><button id="photos" class="on">Real photos: on</button>
   <button id="sleep">Sleep a random phone 20 s</button>
   <button id="late">Add a late phone</button>
   <button id="reload">Reload every phone</button>
@@ -42,11 +42,12 @@ const ROOM = new URLSearchParams(location.search).get('room') || 'sim';
 document.getElementById('ctl').href = '/poetry-class/control.html?room=' + ROOM + '#' + KEY;
 document.getElementById('proj').src = '/poetry-class/screen.html?room=' + ROOM + '#' + KEY;
 const grid = document.getElementById('grid');
-let auto = false, count = 0;
+let auto = false, count = 0, photos = true;
+document.getElementById('photos').onclick = (e) => { photos = !photos; e.target.textContent = 'Real photos: ' + (photos ? 'on' : 'off'); e.target.classList.toggle('on', photos); };
 const run = (Math.random().toString(36).slice(2, 6));
 function phone(i) {
   const d = document.createElement('div'); d.className = 'ph';
-  d.innerHTML = `<iframe title="phone ${i}" src="/poetry-class/?room=${ROOM}&sim=1&cid=sim-${run}-${i}&auto=${auto ? 1 : 0}"></iframe><span class="lab">phone ${i}</span>`;
+  d.innerHTML = `<iframe title="phone ${i}" src="/poetry-class/?room=${ROOM}&sim=1&cid=sim-${run}-${i}&auto=${auto ? 1 : 0}${photos ? '&photos=real' : ''}"></iframe><span class="lab">phone ${i}</span>`;
   grid.appendChild(d); return d;
 }
 document.getElementById('spawn').onclick = () => { grid.innerHTML = ''; count = +document.getElementById('n').value || 18; for (let i = 0; i < count; i++) phone(i); };
