@@ -1,6 +1,6 @@
 /* eslint-disable */
 // The class poem's server: /api/poetry-class?op=state|act|admin|img (see public/poetry-class).
-import { createHandler, redisStore, redisEnv } from '@/lib/poetry-class/handler.js';
+import { createHandler, redisStore, redisEnv, redisEnvNames } from '@/lib/poetry-class/handler.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -10,9 +10,15 @@ const KEY = process.env.POETRY_CLASS_KEY || 'kcbe5aca72c484';
 let handler = null;
 
 async function run(request) {
-  if (!redisEnv().url) return Response.json({ error: 'No database connected. Add Upstash Redis to this Vercel project.' }, { status: 503 });
-  if (!handler) handler = createHandler((room) => redisStore(room), { controlKey: KEY });
+  const env = redisEnv();
   const url = new URL(request.url);
+  if (url.searchParams.get('op') === 'health') {
+    const info = { mode: env.url ? 'rest' : env.tcp ? 'tcp' : 'none', envNames: redisEnvNames() };
+    try { const s = redisStore('health'); if (!s) throw new Error('no store'); await s.getMeta(null, Date.now()); info.ok = true; } catch (e) { info.ok = false; info.error = String(e && e.message || e); }
+    return Response.json(info, { status: info.ok ? 200 : 503, headers: { 'cache-control': 'no-store' } });
+  }
+  if (!env.url && !env.tcp) return Response.json({ error: 'No database connected. Add Upstash Redis to this Vercel project.', envNames: redisEnvNames() }, { status: 503 });
+  if (!handler) handler = createHandler((room) => redisStore(room), { controlKey: KEY });
   const query = Object.fromEntries(url.searchParams);
   let body = {};
   if (request.method === 'POST') { try { body = await request.json(); } catch { body = {}; } }

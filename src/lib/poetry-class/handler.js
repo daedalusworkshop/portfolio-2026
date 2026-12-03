@@ -86,23 +86,42 @@ function createHandler(storeFor, { controlKey }) {
   };
 }
 
-// Finds the Upstash REST credentials whatever prefix the Vercel integration used (e.g. STORAGE_KV_REST_API_URL).
+// Finds Redis credentials whatever prefix the Vercel integration used (e.g. STORAGE_KV_REST_API_URL).
+// Prefers Upstash's REST API; falls back to a plain redis:// or rediss:// URL (e.g. STORAGE_REDIS_URL).
 export function redisEnv() {
-  const env = process.env; let url = '', token = '';
+  const env = process.env; let url = '', token = '', tcp = '';
   for (const k of Object.keys(env)) {
-    if (!url && /(KV_REST_API_URL|UPSTASH_REDIS_REST_URL)$/.test(k) && /^(https:|http:\/\/(127\.0\.0\.1|localhost)[:/])/.test(env[k] || '')) url = env[k];
-    if (!token && /(KV_REST_API_TOKEN|UPSTASH_REDIS_REST_TOKEN)$/.test(k) && !/READ_ONLY/.test(k) && env[k]) token = env[k];
+    const v = env[k] || '';
+    if (!url && /(KV_REST_API_URL|UPSTASH_REDIS_REST_URL)$/.test(k) && /^(https:|http:\/\/(127\.0\.0\.1|localhost)[:/])/.test(v)) url = v;
+    if (!token && /(KV_REST_API_TOKEN|UPSTASH_REDIS_REST_TOKEN)$/.test(k) && !/READ_ONLY/.test(k) && v) token = v;
+    if (!tcp && /(REDIS_URL|KV_URL)$/.test(k) && /^rediss?:\/\//.test(v)) tcp = v;
   }
-  return { url, token };
+  if (url && token) return { url, token, tcp: '' };
+  return { url: '', token: '', tcp };
+}
+// Names only (never values), to diagnose a missing connection.
+export function redisEnvNames() { return Object.keys(process.env).filter(k => /KV|REDIS|UPSTASH|STORAGE/i.test(k)).sort(); }
+
+let tcpClient = null;
+async function tcpPipe(urlStr, cmds) {
+  if (!tcpClient) {
+    const { createClient } = await import('redis');
+    const c = createClient({ url: urlStr, socket: { connectTimeout: 8000, reconnectStrategy: (n) => Math.min(n * 100, 2000) } });
+    c.on('error', (e) => console.error('redis', e && e.message));
+    tcpClient = c.connect().then(() => c).catch((e) => { tcpClient = null; throw e; });
+  }
+  const c = await tcpClient;
+  return Promise.all(cmds.map((cmd) => c.sendCommand(cmd.map(String))));
 }
 
 // Upstash Redis over its REST API (Vercel's Upstash integration sets these env vars).
 function redisStore(room = '') {
   const prefix = 'pc1:' + (room ? room + ':' : '');
-  const { url, token } = redisEnv();
-  if (!url || !token) return null;
+  const { url, token, tcp } = redisEnv();
+  if (!(url && token) && !tcp) return null;
   const K = { state: prefix + 'state', ver: prefix + 'ver', dl: prefix + 'dl', seen: prefix + 'seen' };
   async function pipe(cmds) {
+    if (tcp) return tcpPipe(tcp, cmds);
     const r = await fetch(url.replace(/\/$/, '') + '/pipeline', { method: 'POST', cache: 'no-store', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: JSON.stringify(cmds) });
     if (!r.ok) throw new Error('store ' + r.status);
     const out = await r.json();
