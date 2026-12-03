@@ -16,7 +16,7 @@ const sync = new Sync({
 
 // ---------- small helpers ----------
 const me = () => st && st.me;
-const myColor = () => me() ? colorOf(me().color, me().role === 'sophia') : '#1e2420';
+const myColor = () => me() ? colorOf(me().color, me().role === 'sophia') : '#d9d9d9';
 function paint() { const c = myColor(); document.documentElement.style.setProperty('--me', c); document.documentElement.style.setProperty('--on', onColor(c)); }
 const whoLabel = () => me() ? (me().role === 'sophia' ? 'Sophia' : `Student ${me().color + 1}`) : 'someone';
 function h(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }

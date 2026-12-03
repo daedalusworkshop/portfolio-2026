@@ -8,31 +8,30 @@
 <link rel="stylesheet" href="/poetry-class/style.css">
 <style>
 main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 60px; display: flex; flex-direction: column; gap: 18px; }
-h1 { font: 500 30px var(--f); margin: 0; }
+h1 { font: italic 400 30px var(--f); margin: 0; }
 .cards { display: flex; flex-wrap: wrap; gap: 26px; }
 .c { display: flex; flex-direction: column; gap: 10px; }
-canvas { width: 320px; height: 480px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 12px 30px rgba(0,0,0,.12); }
-a.btn { display: inline-block; text-align: center; border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 12px; color: var(--ink); text-decoration: none; }
+canvas { width: 360px; height: 540px; background: #000; border: 1px solid var(--rule); }
+a.btn { display: inline-block; text-align: center; border: 1px solid var(--rule); border-radius: 0; font-style: italic; padding: 8px 12px; color: var(--ink); text-decoration: none; }
 .muted { color: var(--ink2); }
-.warn { color: #b3441e; }
+.warn { color: #F38400; }
 </style>
 </head>
 <body>
 <main>
-  <h1>4×6 cards for Sophia</h1>
+  <h1>4×6 card for Sophia</h1>
   <p class="muted" id="info">Loading…</p>
   <div class="cards">
-    <div class="c"><canvas id="cover" width="1200" height="1800"></canvas><a class="btn" id="d1" download="poem-for-sophia-1-collage.png">Download collage card</a></div>
-    <div class="c"><canvas id="poem" width="1200" height="1800"></canvas><a class="btn" id="d2" download="poem-for-sophia-2-poem.png">Download poem card</a></div>
+    <div class="c"><canvas id="out" width="1200" height="1800"></canvas><a class="btn" id="d1" download="poem-for-sophia.png">Download the card</a></div>
   </div>
-  <p class="muted">Each file is 1200 × 1800 pixels, which is 4×6 inches at 300 dpi. Print at 100%, no cropping.</p>
+  <p class="muted">1200 × 1800 pixels, which is 4×6 inches at 300 dpi. Print at 100%, no cropping.</p>
 </main>
 <script type="module">
 import { Sync, colorOf, imgUrl, mosaicPlan, fontsReady, $ } from '/poetry-class/common.js';
 import { Card } from '/poetry-class/morph.js';
 await fontsReady();
 const KEY = location.hash.slice(1);
-const card = new Card($('#poem'), { fixed: true });
+const BG = '#000', INKW = 'rgba(255,255,255,.9)';
 let sig = '';
 new Sync({ role: 'control', key: KEY, interval: 3000, onState: (st) => draw(st) });
 const imgs = {};
@@ -41,35 +40,41 @@ const dateLine = () => new Date().toLocaleDateString('en-US', { month: 'long', d
 
 async function draw(st) {
   const s = JSON.stringify([st.v, st.revealed]); if (s === sig) return; sig = s;
-  // poem card: every word, set as prose
+  const C = 1200, R = 1800, M = 90, foot = 130;
+  const people = st.people.filter(p => p.img);
+  // One card: the collage across the top, the poem below, one line at the bottom.
+  const collageH = people.length ? Math.round((R - foot) * 0.36) : 0;
+  const poemTop = people.length ? M + collageH + 40 : M;
+  const poemH = R - foot - poemTop;
+  const c = $('#out').getContext('2d');
+  c.fillStyle = BG; c.fillRect(0, 0, C, R);
+  if (people.length) {
+    const W = C - 2 * M, H = collageH, gap = 10;
+    const plan = mosaicPlan(people.length, W / H);
+    const cw = (W - gap * (plan.cols - 1)) / plan.cols, ch = (H - gap * (plan.rows - 1)) / plan.rows;
+    const loaded = await Promise.all(people.map(p => loadImg(p.img)));
+    people.forEach((p, i) => {
+      const sp = plan.spans[i]; const x = M + sp.c * (cw + gap), y = M + sp.r * (ch + gap), w = cw * sp.span + gap * (sp.span - 1), h = ch;
+      const im = loaded[i];
+      c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+      if (im) { const k = Math.max(w / im.naturalWidth, h / im.naturalHeight); const iw = im.naturalWidth * k, ih = im.naturalHeight * k; c.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); }
+      else { c.fillStyle = '#111'; c.fillRect(x, y, w, h); }
+      c.restore();
+      c.strokeStyle = colorOf(p.color, p.role === 'sophia'); c.lineWidth = 8; c.strokeRect(x + 4, y + 4, w - 8, h - 8);
+    });
+  }
+  // poem, every word, set as prose and fit to the space left
+  const pc = document.createElement('canvas'); pc.width = C; pc.height = Math.max(200, poemH);
+  const card = new Card(pc, { fixed: true, ink: INKW, padX: M / C, padY: 0.01, maxSize: 90 / 1200 });
   const toks = [];
   for (const t of st.turns) if (t.status === 'sent' && t.tokens) t.tokens.forEach((w, j) => toks.push(typeof w === 'string' ? { key: t.id + ':' + j, type: 'word', text: w } : { key: t.id + ':' + j, type: 'bar', len: w, color: colorOf(t.color, t.sophia) }));
-  card.set(toks, { animate: false });
-  const ctx = $('#poem').getContext('2d');
-  card.draw();
-  ctx.globalCompositeOperation = 'destination-over'; ctx.fillStyle = '#fffdf8'; ctx.fillRect(0, 0, 1200, 1800); ctx.globalCompositeOperation = 'source-over';
+  card.set(toks, { animate: false }); card.draw();
+  c.drawImage(pc, 0, poemTop);
   const pt = (card.size / 300 * 72).toFixed(1);
-  $('#info').innerHTML = (st.revealed ? '' : '<span class="warn">Not revealed yet, so hidden words show as bars. Press R twice in the control panel first.</span> ') + `Poem set at ${pt} pt${+pt < 12 ? ' <span class="warn">(small; fewer or shorter lines would print larger)</span>' : ''}.`;
-  // collage card
-  const c = $('#cover').getContext('2d');
-  c.fillStyle = '#fffdf8'; c.fillRect(0, 0, 1200, 1800);
-  const people = st.people.filter(p => p.img);
-  const M = 90, bottom = 150, W = 1200 - 2 * M, H = 1800 - M - bottom, gap = 16;
-  const plan = mosaicPlan(people.length, W / H);
-  const cw = (W - gap * (plan.cols - 1)) / plan.cols, ch = (H - gap * (plan.rows - 1)) / plan.rows;
-  const loaded = await Promise.all(people.map(p => loadImg(p.img)));
-  people.forEach((p, i) => {
-    const sp = plan.spans[i]; const x = M + sp.c * (cw + gap), y = M + sp.r * (ch + gap), w = cw * sp.span + gap * (sp.span - 1), h = ch;
-    const im = loaded[i];
-    c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
-    if (im) { const k = Math.max(w / im.naturalWidth, h / im.naturalHeight); const iw = im.naturalWidth * k, ih = im.naturalHeight * k; c.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); }
-    else { c.fillStyle = '#e8e6df'; c.fillRect(x, y, w, h); }
-    c.restore();
-    c.strokeStyle = colorOf(p.color, p.role === 'sophia'); c.lineWidth = 12; c.strokeRect(x + 6, y + 6, w - 12, h - 12);
-  });
-  c.fillStyle = '#1e2420'; c.font = 'italic 400 46px Newsreader, Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  c.fillText(`for Sophia, from your poetry class · ${dateLine()}`, 600, 1800 - 62);
-  for (const [cv, a] of [[$('#cover'), $('#d1')], [$('#poem'), $('#d2')]]) cv.toBlob(b => { if (a.href) URL.revokeObjectURL(a.href); a.href = URL.createObjectURL(b); }, 'image/png');
+  $('#info').innerHTML = (st.revealed ? '' : '<span class="warn">Not revealed yet, so hidden words show as bars. Press R twice first.</span> ') + `Poem set at ${pt} pt${+pt < 11 ? ' <span class="warn">(small; fewer or shorter lines would print larger)</span>' : ''}.`;
+  c.fillStyle = 'rgba(255,255,255,.55)'; c.font = 'italic 400 36px Newsreader, Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.fillText(`for Sophia, from your poetry class · ${dateLine()}`, C / 2, R - 60);
+  $('#out').toBlob(b => { const a = $('#d1'); if (a.href) URL.revokeObjectURL(a.href); a.href = URL.createObjectURL(b); }, 'image/png');
 }
 </script>
 </body>

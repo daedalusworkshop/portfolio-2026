@@ -1,5 +1,5 @@
 // Shared client code: colors, identity, and a sync loop that survives sleep, flaky wifi and server restarts.
-export const PALETTE = ['#0067A5', '#BE0032', '#008856', '#875692', '#F38400', '#5FA8E0', '#E68FAC', '#882D17', '#7FA300', '#604E97', '#F99379', '#2B3D26', '#B3446C', '#00A3A1', '#A8956A', '#E25822', '#654522', '#1F2F6B', '#5FB896', '#C7B800', '#848482', '#B58ACB', '#5B8C2A', '#FF6F91'];
+export const PALETTE = ['#0067A5', '#BE0032', '#008856', '#875692', '#F38400', '#5FA8E0', '#E68FAC', '#C0604A', '#7FA300', '#8E7CC8', '#F99379', '#B8C98A', '#B3446C', '#00A3A1', '#A8956A', '#E25822', '#B98A5E', '#7C8CE0', '#5FB896', '#C7B800', '#848482', '#B58ACB', '#5B8C2A', '#FF6F91'];
 export const SOPHIA = '#E0A400';
 export const INK = '#1e2420';
 export const imgUrl = (id) => id ? `/api/poetry-class?op=img&id=${id}` + (ROOM ? '&room=' + ROOM : '') : '';

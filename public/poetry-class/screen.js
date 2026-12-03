@@ -6,9 +6,10 @@ await fontsReady();
 const KEY = location.hash.slice(1);
 let st = null, lastQr = '', lastAns = '', lastPoem = '', wasRevealed = null;
 const views = ['join', 'm1', 'm2', 'board'];
-const ans1 = new Card($('#ans1'), { align: 'center', maxSize: 0.045, minSize: 0.012, padX: 0.02, padY: 0.04, lineGap: 1.3 });
-const ans2 = new Card($('#ans2'), { align: 'left', maxSize: 0.075, minSize: 0.02, padX: 0.02, padY: 0.04, lineGap: 1.3 });
-const poem = new Card($('#poem'));
+const INKW = 'rgba(255,255,255,.88)';
+const ans1 = new Card($('#ans1'), { ink: INKW, align: 'center', maxSize: 0.045, minSize: 0.012, padX: 0.02, padY: 0.04, lineGap: 1.3 });
+const ans2 = new Card($('#ans2'), { ink: INKW, align: 'left', maxSize: 0.075, minSize: 0.02, padX: 0.02, padY: 0.04, lineGap: 1.3 });
+const poem = new Card($('#poem'), { ink: INKW });
 poem.live = () => {
   const t = st && st.turns.find(t => t.status === 'writing'); if (!t) return 1;
   const now = sync.serverNow(); return (t.end - now) / Math.max(1, t.end - t.start);
