@@ -252,7 +252,7 @@ function buildWrite(turnId) {
   if (!SIM) setTimeout(() => t.focus(), 50);
   // passed words: the shown words of the line just before mine
   const passed = () => {
-    if (first) return '';
+    if (first || !st.hide) return ''; // by default writers look up at the projector; only hide mode passes words to the phone
     const i = st.turns.findIndex(x => x.id === turnId);
     for (let k = i - 1; k >= 0; k--) { const p = st.turns[k]; if (p.status === 'sent' && p.tokens) { const ws = p.tokens.filter(w => typeof w === 'string'); return ws.length ? `<span style="--pc:${colorOf(p.color, p.sophia)}">${ws.map(esc).join(' &nbsp; ')}</span>` : ''; } }
     return '';
