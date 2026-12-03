@@ -173,7 +173,7 @@ function build(key, oldKey) {
     }
     case 'first': return buildWrite(null);
     case 'm3': {
-      const el = mount(`<div class="scr center"><p class="small">You’re line</p><p class="big" id="n"></p><p class="bigl" id="of"></p><div class="spacer"></div><div class="mem" id="mem"></div></div>`);
+      const el = mount(`<div class="scr center"><div class="spacer"></div><p class="small">You’re line</p><p class="big" id="n"></p><p class="bigl" id="of"></p><div class="spacer"></div><div class="mem" id="mem"></div></div>`);
       return { update() { const t = myTurns()[0]; const i = t ? st.turns.findIndex(x => x.id === t.id) : -1; $('#n', el).textContent = i >= 0 ? i + 1 : '–'; $('#of', el).textContent = `of ${st.turns.length}`; memBlock($('#mem', el)); } };
     }
     case 'wait': {
