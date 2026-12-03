@@ -1,8 +1,9 @@
 import { Sync, Admin, colorOf, esc, $, store, sleep, imgUrl } from '/poetry-class/common.js';
 
-const KEY = location.hash.slice(1) || store.get('poem_key') || '';
+const KEY = location.hash.slice(1) || store.get('poem_key') || 'open';
 if (KEY) store.set('poem_key', KEY);
 const admin = new Admin(KEY);
+const KH = KEY === 'open' ? '' : '#' + KEY;
 let st = null;
 const PH = [['join', 'Join'], ['m1', '1'], ['m2', '2'], ['m3', '3'], ['m4', '4'], ['reveal', 'Reveal']];
 const order = PH.map(p => p[0]);
@@ -28,8 +29,8 @@ let rsArm = 0;
 $('#restart').onclick = () => { if (Date.now() - rsArm < 3000) { rsArm = 0; go('restart'); $('#rsarm').textContent = 'Started over.'; } else { rsArm = Date.now(); $('#rsarm').textContent = 'Press again to start over.'; } };
 $('#reset').onclick = () => { if ($('#rst').value === 'RESET') { go('reset', { confirm: 'RESET' }); $('#rst').value = ''; } };
 const RQ = location.search;
-for (const [id, path] of [['lscreen', 'screen.html'], ['lexp', 'export.html']]) $('#' + id).href = `/poetry-class/${path}${RQ}#${KEY}`;
-$('#lsim').href = `/poetry-class/sim.html?room=sim#${KEY}`;
+for (const [id, path] of [['lscreen', 'screen'], ['lexp', 'export']]) $('#' + id).href = `/poetry-class/${path}${RQ}${KH}`;
+$('#lsim').href = `/poetry-class/sim?room=sim${KH}`;
 
 function step(d) { const i = order.indexOf(st.phase); const j = i + d; if (j < 0 || j >= order.length) return; if (order[j] === 'reveal') return armReveal(); go('phase', { phase: order[j] }); }
 let armed = 0;
@@ -45,7 +46,7 @@ addEventListener('keydown', (e) => {
   else if (e.key === 's' || e.key === 'S') go('skip');
   else if (e.key === 'p' || e.key === 'P') go('pause');
   else if (e.key === 'r' || e.key === 'R') armReveal();
-  else if (e.key === 'e' || e.key === 'E') open(`/poetry-class/export.html${RQ}#${KEY}`, '_blank');
+  else if (e.key === 'e' || e.key === 'E') open(`/poetry-class/export${RQ}${KH}`, '_blank');
 });
 
 function render() {

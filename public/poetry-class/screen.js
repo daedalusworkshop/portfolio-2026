@@ -3,7 +3,7 @@ import { Card, poemTokens } from '/poetry-class/morph.js';
 import qrcode from '/poetry-class/vendor/qrcode.js';
 
 await fontsReady();
-const KEY = location.hash.slice(1);
+const KEY = location.hash.slice(1) || 'open'; // no key needed unless POETRY_CLASS_REQUIRE_KEY=1
 let st = null, lastQr = '', lastAns = '', lastPoem = '', wasRevealed = null;
 const views = ['join', 'm1', 'm2', 'board'];
 const INKW = 'rgba(255,255,255,.88)';

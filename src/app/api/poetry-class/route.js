@@ -18,7 +18,7 @@ async function run(request) {
     return Response.json(info, { status: info.ok ? 200 : 503, headers: { 'cache-control': 'no-store' } });
   }
   if (!env.url && !env.tcp) return Response.json({ error: 'No database connected. Add Upstash Redis to this Vercel project.', envNames: redisEnvNames() }, { status: 503 });
-  if (!handler) handler = createHandler((room) => redisStore(room), { controlKey: KEY });
+  if (!handler) handler = createHandler((room) => redisStore(room), { controlKey: KEY, requireKey: process.env.POETRY_CLASS_REQUIRE_KEY === '1' });
   const query = Object.fromEntries(url.searchParams);
   let body = {};
   if (request.method === 'POST') { try { body = await request.json(); } catch { body = {}; } }

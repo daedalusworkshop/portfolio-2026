@@ -37,10 +37,10 @@ input { font: 500 16px var(--f); width: 64px; border: 1px solid var(--rule); bor
 <div class="top"><iframe class="proj" id="proj" title="Projector"></iframe></div>
 <div class="grid" id="grid"></div>
 <script type="module">
-const KEY = location.hash.slice(1);
+const KEY = location.hash.slice(1) || 'open'; // no key needed unless POETRY_CLASS_REQUIRE_KEY=1
 const ROOM = new URLSearchParams(location.search).get('room') || 'sim';
-document.getElementById('ctl').href = '/poetry-class/control.html?room=' + ROOM + '#' + KEY;
-document.getElementById('proj').src = '/poetry-class/screen.html?room=' + ROOM + '#' + KEY;
+document.getElementById('ctl').href = '/poetry-class/control.html?room=' + ROOM + (KEY === 'open' ? '' : '#' + KEY);
+document.getElementById('proj').src = '/poetry-class/screen.html?room=' + ROOM + (KEY === 'open' ? '' : '#' + KEY);
 const grid = document.getElementById('grid');
 let auto = false, count = 0, photos = true;
 document.getElementById('photos').onclick = (e) => { photos = !photos; e.target.textContent = 'Real photos: ' + (photos ? 'on' : 'off'); e.target.classList.toggle('on', photos); };

@@ -30,7 +30,7 @@ a.btn { display: inline-block; text-align: center; border: 1px solid var(--rule)
 import { Sync, colorOf, imgUrl, mosaicPlan, fontsReady, $ } from '/poetry-class/common.js';
 import { Card } from '/poetry-class/morph.js';
 await fontsReady();
-const KEY = location.hash.slice(1);
+const KEY = location.hash.slice(1) || 'open'; // no key needed unless POETRY_CLASS_REQUIRE_KEY=1
 const BG = '#000', INKW = 'rgba(255,255,255,.9)';
 let sig = '';
 new Sync({ role: 'control', key: KEY, interval: 3000, onState: (st) => draw(st) });
