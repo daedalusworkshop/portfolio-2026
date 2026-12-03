@@ -6,7 +6,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const okCid = (c) => typeof c === 'string' && /^[\w-]{4,64}$/.test(c);
 const verOf = (S) => `${S.epoch}:${S.v}`;
 
-function createHandler(storeFor, { controlKey }) {
+function createHandler(storeFor, { controlKey, requireKey = false }) {
   const stores = {};
   async function load(store) {
     const raw = await store.getState();
@@ -43,7 +43,7 @@ function createHandler(storeFor, { controlKey }) {
     try {
       if (op === 'state') {
         const { cid, role, k } = query;
-        if (role === 'control' && k !== controlKey) return json(403, { error: 'key' });
+        if (role === 'control' && requireKey && k !== controlKey) return json(403, { error: 'key' });
         const now = Date.now();
         const meta = await store.getMeta(okCid(cid) && query.ping ? cid : null, now);
         if (role !== 'control' && meta.ver && query.ver === meta.ver && (!meta.dl || now < meta.dl)) return json(200, { same: true, now });
@@ -57,7 +57,7 @@ function createHandler(storeFor, { controlKey }) {
         return json(200, { ok: !!r, dup: r === 'dup', state: await viewFor(store, S, body.cid, body.viewRole) });
       }
       if (op === 'admin' && req.method === 'POST') {
-        if (body.k !== controlKey) return json(403, { error: 'key' });
+        if (requireKey && body.k !== controlKey) return json(403, { error: 'key' });
         const { S, r } = await mutate(store, (S, now) => core.admin(S, body, now));
         return json(200, { ok: !!r, state: await viewFor(store, S, null, 'control') });
       }
