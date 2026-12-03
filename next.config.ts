@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
     return [
       { source: '/zinemaker', destination: '/zinemaker/index.html' },
       { source: '/zinemaker/install', destination: '/zinemaker/install/index.html' },
+      { source: '/poetry-class', destination: '/poetry-class/index.html' },
     ]
   },
   images: {

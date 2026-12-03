@@ -1,0 +1,9 @@
+@font-face { font-family: 'Newsreader'; font-style: normal; font-weight: 200 800; font-display: block; src: url('/poetry-class/fonts/newsreader-latin-opsz-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Newsreader'; font-style: italic; font-weight: 200 800; font-display: block; src: url('/poetry-class/fonts/newsreader-latin-opsz-italic.woff2') format('woff2'); }
+:root { --paper: #f4f2ec; --card: #fffdf8; --ink: #1e2420; --ink2: #6a716b; --rule: #d8dbd3; --me: #1e2420; --on: #fff; --f: 'Newsreader', Georgia, 'Times New Roman', serif; color-scheme: light; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font: 18px/1.45 var(--f); font-optical-sizing: auto; }
+button { font: inherit; color: inherit; }
+.net { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); right: 10px; width: 9px; height: 9px; border-radius: 50%; background: #c5372c; opacity: 0; transition: opacity .4s; z-index: 50; pointer-events: none; }
+.net.down { opacity: 1; animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: .25; } }

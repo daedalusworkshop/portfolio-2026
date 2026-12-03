@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Poem · 4×6 cards</title>
+<link rel="stylesheet" href="/poetry-class/style.css">
+<style>
+main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 60px; display: flex; flex-direction: column; gap: 18px; }
+h1 { font: 500 30px var(--f); margin: 0; }
+.cards { display: flex; flex-wrap: wrap; gap: 26px; }
+.c { display: flex; flex-direction: column; gap: 10px; }
+canvas { width: 320px; height: 480px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 12px 30px rgba(0,0,0,.12); }
+a.btn { display: inline-block; text-align: center; border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 12px; color: var(--ink); text-decoration: none; }
+.muted { color: var(--ink2); }
+.warn { color: #b3441e; }
+</style>
+</head>
+<body>
+<main>
+  <h1>4×6 cards for Sophia</h1>
+  <p class="muted" id="info">Loading…</p>
+  <div class="cards">
+    <div class="c"><canvas id="cover" width="1200" height="1800"></canvas><a class="btn" id="d1" download="poem-for-sophia-1-collage.png">Download collage card</a></div>
+    <div class="c"><canvas id="poem" width="1200" height="1800"></canvas><a class="btn" id="d2" download="poem-for-sophia-2-poem.png">Download poem card</a></div>
+  </div>
+  <p class="muted">Each file is 1200 × 1800 pixels, which is 4×6 inches at 300 dpi. Print at 100%, no cropping.</p>
+</main>
+<script type="module">
+import { Sync, colorOf, imgUrl, mosaicPlan, fontsReady, $ } from '/poetry-class/common.js';
+import { Card } from '/poetry-class/morph.js';
+await fontsReady();
+const KEY = location.hash.slice(1);
+const card = new Card($('#poem'), { fixed: true });
+let sig = '';
+new Sync({ role: 'control', key: KEY, interval: 3000, onState: (st) => draw(st) });
+const imgs = {};
+const loadImg = (id) => imgs[id] || (imgs[id] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = imgUrl(id); }));
+const dateLine = () => new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+async function draw(st) {
+  const s = JSON.stringify([st.v, st.revealed]); if (s === sig) return; sig = s;
+  // poem card: every word, set as prose
+  const toks = [];
+  for (const t of st.turns) if (t.status === 'sent' && t.tokens) t.tokens.forEach((w, j) => toks.push(typeof w === 'string' ? { key: t.id + ':' + j, type: 'word', text: w } : { key: t.id + ':' + j, type: 'bar', len: w, color: colorOf(t.color, t.sophia) }));
+  card.set(toks, { animate: false });
+  const ctx = $('#poem').getContext('2d');
+  card.draw();
+  ctx.globalCompositeOperation = 'destination-over'; ctx.fillStyle = '#fffdf8'; ctx.fillRect(0, 0, 1200, 1800); ctx.globalCompositeOperation = 'source-over';
+  const pt = (card.size / 300 * 72).toFixed(1);
+  $('#info').innerHTML = (st.revealed ? '' : '<span class="warn">Not revealed yet, so hidden words show as bars. Press R twice in the control panel first.</span> ') + `Poem set at ${pt} pt${+pt < 12 ? ' <span class="warn">(small; fewer or shorter lines would print larger)</span>' : ''}.`;
+  // collage card
+  const c = $('#cover').getContext('2d');
+  c.fillStyle = '#fffdf8'; c.fillRect(0, 0, 1200, 1800);
+  const people = st.people.filter(p => p.img);
+  const M = 90, bottom = 150, W = 1200 - 2 * M, H = 1800 - M - bottom, gap = 16;
+  const plan = mosaicPlan(people.length, W / H);
+  const cw = (W - gap * (plan.cols - 1)) / plan.cols, ch = (H - gap * (plan.rows - 1)) / plan.rows;
+  const loaded = await Promise.all(people.map(p => loadImg(p.img)));
+  people.forEach((p, i) => {
+    const sp = plan.spans[i]; const x = M + sp.c * (cw + gap), y = M + sp.r * (ch + gap), w = cw * sp.span + gap * (sp.span - 1), h = ch;
+    const im = loaded[i];
+    c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+    if (im) { const k = Math.max(w / im.naturalWidth, h / im.naturalHeight); const iw = im.naturalWidth * k, ih = im.naturalHeight * k; c.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); }
+    else { c.fillStyle = '#e8e6df'; c.fillRect(x, y, w, h); }
+    c.restore();
+    c.strokeStyle = colorOf(p.color, p.role === 'sophia'); c.lineWidth = 12; c.strokeRect(x + 6, y + 6, w - 12, h - 12);
+  });
+  c.fillStyle = '#1e2420'; c.font = 'italic 400 46px Newsreader, Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.fillText(`for Sophia, from your poetry class · ${dateLine()}`, 600, 1800 - 62);
+  for (const [cv, a] of [[$('#cover'), $('#d1')], [$('#poem'), $('#d2')]]) cv.toBlob(b => { if (a.href) URL.revokeObjectURL(a.href); a.href = URL.createObjectURL(b); }, 'image/png');
+}
+</script>
+</body>
+</html>
