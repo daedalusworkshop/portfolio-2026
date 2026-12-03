@@ -1,6 +1,6 @@
 @font-face { font-family: 'Newsreader'; font-style: normal; font-weight: 200 800; font-display: block; src: url('/poetry-class/fonts/newsreader-latin-opsz-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Newsreader'; font-style: italic; font-weight: 200 800; font-display: block; src: url('/poetry-class/fonts/newsreader-latin-opsz-italic.woff2') format('woff2'); }
-:root { --paper: #000; --card: #000; --ink: rgba(255,255,255,.86); --ink2: rgba(255,255,255,.42); --ink3: rgba(255,255,255,.22); --rule: rgba(255,255,255,.14); --me: #d9d9d9; --on: #000; --slow: 1.2s; --ease: cubic-bezier(.25,.1,.25,1); --f: 'Newsreader', Georgia, 'Times New Roman', serif; color-scheme: dark; }
+:root { --paper: #000; --card: #000; --ink: rgba(255,255,255,.86); --ink2: rgba(255,255,255,.42); --ink3: rgba(255,255,255,.32); --rule: rgba(255,255,255,.14); --me: #d9d9d9; --on: #000; --slow: 1.2s; --ease: cubic-bezier(.25,.1,.25,1); --f: 'Newsreader', Georgia, 'Times New Roman', serif; color-scheme: dark; }
 ::selection { background: rgba(255,255,255,.12); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font: 18px/1.5 var(--f); font-optical-sizing: auto; letter-spacing: .01em; -webkit-font-smoothing: antialiased; }

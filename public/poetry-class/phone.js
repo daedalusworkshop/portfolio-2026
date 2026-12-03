@@ -89,11 +89,11 @@ function mount(html) { app.innerHTML = ''; const el = h(html); app.appendChild(e
 
 // ---------- screens ----------
 const TEXT = {
-  m1s: '“Sophia, where has this class taken place, spiritually? Paint me a picture. It can be rough, just get it on the page. It will go on the screen once you submit it! No pressure :-)”',
-  m1: '“My Fellow Student, quickly run through the highlight reel of this class in your head. Write out the best moments. These may be shared with Sophia, so write what you can share :)”',
-  m2: '“My Fellow Student, find one image that feels like this class: from your camera roll, Pinterest, anywhere. These will combine into a collage. This collage is gonna be so beautiful!”',
-  first: '“Sophia, please write the first line of this poem. You’re shaping the poem, and therefore shaping what the class says. I want this to be something you cherish deeply.”',
-  last: '“Sophia, please write the last line of this poem. Write the bookend that makes it treasured.”',
+  m1s: 'Sophia, where has this class taken place, spiritually? Paint me a picture. It can be rough, just get it on the page. It will go on the screen once you submit it! No pressure :-)',
+  m1: 'My Fellow Student, quickly run through the highlight reel of this class in your head. Write out the best moments. These may be shared with Sophia, so write what you can share :)',
+  m2: 'My Fellow Student, find one image that feels like this class: from your camera roll, Pinterest, anywhere. These will combine into a collage. This collage is gonna be so beautiful!',
+  first: 'Sophia, please write the first line of this poem. You’re shaping the poem, and therefore shaping what the class says. I want this to be something you cherish deeply.',
+  last: 'Sophia, please write the last line of this poem. Write the bookend that makes it treasured.',
 };
 
 function build(key, oldKey) {
