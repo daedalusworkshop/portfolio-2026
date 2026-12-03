@@ -109,7 +109,7 @@ function build(key, oldKey) {
       return;
     }
     case 'hello': {
-      mount(`<div class="scr center flood"><p class="bigl" style="font-size:34px">This is your color</p><p class="small">It follows you onto the big screen. Nobody sees your name.</p><p class="small" style="margin-top:30px">Look up at the screen.</p></div>`);
+      mount(`<div class="scr center flood"><p class="bigl" style="font-size:34px">This is your color</p><p class="small" style="margin-top:30px">Look up at the screen.</p></div>`);
       keepAwake(); return;
     }
     case 'm1s': case 'm1': {
